@@ -47,6 +47,7 @@ uuid = "1.18.1"
 jiter = { version = "0.11.1", features = ["python"] }
 hex = "0.4.3"
 percent-encoding = "2.3.2"
+bumpalo = "3.14"
 
 [lib]
 name = "_pydantic_core"

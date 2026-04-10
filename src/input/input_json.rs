@@ -1,5 +1,7 @@
 use std::borrow::Cow;
 use std::collections::HashSet;
+use bumpalo::Bump;
+use bumpalo::collections::Vec as BumpVec;
 
 use jiter::{JsonArray, JsonObject, JsonValue};
 use num_traits::cast::ToPrimitive;
@@ -67,9 +69,10 @@ impl<'py, 'data> Input<'py> for JsonValue<'data> {
         // deduplicate keys before creating objects to avoid wasted work
         // jiter doesn't deduplicate keys, so duplicate keys in JSON will appear multiple times
         // in the slice. We iterate backwards to keep only the last value for each key while preserving order
+        let bump = Bump::new();
         let unique_indices_reversed = {
             let mut seen = HashSet::with_capacity(object.len());
-            let mut unique = Vec::with_capacity(object.len());
+            let mut unique = BumpVec::with_capacity_in(object.len(), &bump);
 
             for (i, (k, _)) in object.as_slice().iter().enumerate().rev() {
                 if seen.insert(k) {
